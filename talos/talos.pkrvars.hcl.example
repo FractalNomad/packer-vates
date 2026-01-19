@@ -1,0 +1,53 @@
+# Example variables for building a Talos template on XCP-ng using Packer
+
+# XCP-ng host or pool master to connect to (API and optional SSH)
+xcp_host = "example-xcp-host.local"
+# Username/password for the XCP host (used by the Packer XenServer builder)
+xcp_username = "root"
+xcp_password = "" # removed sensitive value; set this in CI or a local pkrvars file
+# Optional: use key-based auth for post-config steps (recommended for CI)
+# xcp_ssh_private_key_path = "/home/you/.ssh/id_ed25519"
+
+# VM sizing
+vm_name        = "talos-template-1.11.2"
+vm_description = "Talos 1.11.2 raw image flashed via SystemRescue"
+vm_memory      = 4096
+vcpus          = 4
+# Disk size is only the temporary virtual disk created before dd; Talos image will overwrite it
+# Size must be >= the raw image size
+# 20 GiB
+
+disk_size      = 20480
+install_device = "/dev/xvda"
+
+# A rescue ISO to boot (SystemRescue example)
+rescue_iso_url       = "https://github.com/SystemRescue/systemrescue-media/releases/download/11.01/systemrescue-11.01-amd64.iso"
+rescue_iso_checksum  = "sha256:e3e1a7b3b3549fdb0c0f2a3286f28a20663b0b33403ff3e5f7b237eb5b28d874" # supports plain or prefixed
+
+# Source of the Talos raw image
+# Option A (local repo path, served by Packer HTTP):
+# talos_image_path = "images/talos-worker-1.11.2.raw.zst"
+# Option B (direct external URL, e.g., Talos Image Factory):
+# talos_image_url  = "https://factory.talos.dev/....../image.raw.zst"
+
+# In CI/CD, the Packer local HTTP server is not reachable from your XCP host.
+# Provide an external URL for the helper script as well (e.g., hosted in object storage or a raw Git URL):
+# dd_script_url = "https://example.com/dd-talos.sh"
+
+# Attach a network with DHCP so the rescue ISO can fetch the image via HTTP
+network_names = [
+  "Pool-wide network associated with eth0"
+]
+
+# Optional: specify SRs (leave empty to use defaults)
+# sr_name     = "Local storage"
+# sr_iso_name = "Local ISO library"
+
+# Optionally convert the produced VM into a template using xe via SSH to the host
+# Requires that SSH is enabled for the root account on the XCP host.
+convert_to_template_via_ssh = false
+# When convert_to_template_via_ssh = true:
+# - If xcp_ssh_private_key_path is set, we use key-based SSH
+# - Else if sshpass is installed, we use password auth with xcp_password
+# - Else we skip post-config gracefully (no interactive prompts)
+ssh_to_host_port            = 22
